@@ -160,7 +160,7 @@ lunaris/
 
 ### 1. Persiapan Awal
 ```bash
-git clone https://github.com/username/lunaris.git
+git clone https://github.com/TinoNurcahya/lunaris-platform.git
 cd lunaris
 ```
 
