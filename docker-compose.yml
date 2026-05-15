@@ -1,0 +1,90 @@
+services:
+  # Backend Service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: lunaris-backend
+    restart: unless-stopped
+    tty: true
+    environment:
+      SERVICE_NAME: backend
+      SERVICE_TAGS: dev
+    env_file:
+      - ./backend/.env.docker
+    volumes:
+      - ./backend:/var/www
+      - ./backend/docker/php.ini:/usr/local/etc/php/conf.d/custom.ini
+    networks:
+      - lunaris-network
+
+  # Nginx Service for Backend
+  webserver:
+    image: nginx:alpine
+    container_name: lunaris-webserver
+    restart: unless-stopped
+    tty: true
+    ports:
+      - "8000:80"
+    volumes:
+      - ./backend:/var/www
+      - ./backend/docker/nginx/conf.d/:/etc/nginx/conf.d/
+    networks:
+      - lunaris-network
+    depends_on:
+      - backend
+
+  # Database Service
+  db:
+    image: mysql:8.0
+    container_name: lunaris-db
+    restart: unless-stopped
+    tty: true
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_DATABASE: lunaris
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_PASSWORD: root
+      MYSQL_USER: lunaris_user
+      SERVICE_TAGS: dev
+      SERVICE_NAME: mysql
+    volumes:
+      - lunaris-db-data:/var/lib/mysql
+    networks:
+      - lunaris-network
+
+  # Frontend Service
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: lunaris-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    env_file:
+      - ./frontend/.env.docker
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - lunaris-network
+    depends_on:
+      - backend
+
+  # Redis Service
+  redis:
+    image: redis:alpine
+    container_name: lunaris-redis
+    restart: unless-stopped
+    networks:
+      - lunaris-network
+
+networks:
+  lunaris-network:
+    driver: bridge
+
+volumes:
+  lunaris-db-data:
+    driver: local

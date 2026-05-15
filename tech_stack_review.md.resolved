@@ -1,0 +1,503 @@
+# 🌙 LUNARIS — Tech Stack Review & Architecture
+
+---
+
+## ✅ Review Stack Pilihan Kamu
+
+### Backend — Laravel 12
+
+| Komponen | Pilihan | Verdict | Catatan |
+|----------|---------|---------|---------|
+| Framework | Laravel 12 | ✅ **Perfect** | Mature, well-documented, battery-included |
+| Auth | Sanctum | ✅ **Perfect** | SPA cookie-based auth sangat secure & simple |
+| Database | PostgreSQL | ✅ **Excellent** | Full-text search bawaan (`tsvector`) cocok untuk fitur search quote |
+| ORM | Eloquent | ✅ **Perfect** | Built-in, relationship management sangat bagus |
+| File Upload | Filesystem + S3/R2 | ✅ **Bagus** | Untuk avatar, mungkin nanti audio snippet |
+| Queue | Laravel Queue + Redis | ✅ **Bagus** | Untuk cron top quote, notifikasi, report processing |
+| API Format | API Resources | ✅ **Perfect** | Response JSON konsisten & transformable |
+| Validation | Form Request | ✅ **Perfect** | Clean validation terpisah dari controller |
+
+### Frontend — React + Vite
+
+| Komponen | Pilihan | Verdict | Catatan |
+|----------|---------|---------|---------|
+| Framework | React + Vite | ✅ **Perfect** | Fast HMR, modern build tool |
+| UI Library | shadcn/ui + Tailwind | ✅ **Excellent** | Copy-paste components, fully customizable |
+| Animasi | Framer Motion | ✅ **Perfect** | Best-in-class untuk React animations |
+| State | Zustand | ✅ **Perfect** | Ringan, simple API, no boilerplate |
+| Data Fetching | TanStack Query | ✅ **Excellent** | Auto cache, refetch, optimistic updates |
+| HTTP | Axios | ✅ **Bagus** | Interceptor untuk Sanctum CSRF & token |
+
+### Optional Extras
+
+| Komponen | Verdict | Catatan |
+|----------|---------|---------|
+| Reactbits | 🟡 **Nice-to-have** | Micro-interactions (partikel like, confetti) — tambahkan di Fase 2 |
+| Magic UI | 🟡 **Nice-to-have** | Landing page effects — bagus tapi prioritas rendah |
+
+---
+
+## 💡 Rekomendasi Tambahan Saya
+
+### Yang Sebaiknya Ditambahkan
+
+| # | Tambahan | Alasan |
+|---|----------|--------|
+| 1 | **Laravel Telescope** (dev only) | Debug API requests, queries, jobs — invaluable saat development |
+| 2 | **Laravel Pint** | Auto code formatter untuk PHP — keep code clean |
+| 3 | **Spatie Laravel Permission** | Role & permission management untuk Admin vs User |
+| 4 | **React Router v7** | Client-side routing untuk SPA |
+| 5 | **React Hook Form** | Form management yang lebih ringan dari formik |
+| 6 | **Sonner** | Toast notifications yang beautiful (sudah ada di shadcn) |
+| 7 | **Lucide Icons** | Icon set yang sudah terintegrasi dengan shadcn/ui |
+| 8 | **clsx + tailwind-merge** | Utility untuk conditional classnames (sudah included di shadcn) |
+
+### Yang Perlu Diperhatikan
+
+> [!IMPORTANT]
+> **Sanctum SPA Mode**: Karena React + Laravel terpisah (Vite dev server ≠ Laravel server), gunakan **Sanctum cookie-based auth** dengan konfigurasi CORS yang benar. Jangan pakai token-based untuk SPA — cookie-based lebih aman.
+
+> [!TIP]
+> **PostgreSQL Full-Text Search**: Manfaatkan `tsvector` + `tsquery` bawaan PostgreSQL untuk fitur search quote. Jauh lebih powerful dari `LIKE '%keyword%'` dan gratis tanpa Elasticsearch.
+
+> [!NOTE]
+> **Redis**: Pastikan Redis terinstall. Jika belum siap, bisa pakai `database` driver untuk queue di awal development, lalu switch ke Redis saat deploy.
+
+---
+
+## 🏗️ Final Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    FRONTEND (React + Vite)                   │
+│                                                              │
+│  ┌──────────┐  ┌──────────┐  ┌───────────┐  ┌───────────┐  │
+│  │ shadcn/ui│  │  Framer  │  │  TanStack │  │  Zustand  │  │
+│  │+Tailwind │  │  Motion  │  │   Query   │  │  (State)  │  │
+│  └──────────┘  └──────────┘  └───────────┘  └───────────┘  │
+│                        │                                     │
+│                   Axios + Interceptors                       │
+└────────────────────────┼────────────────────────────────────┘
+                         │ HTTP (Cookie Auth via Sanctum)
+                         │ CORS configured
+┌────────────────────────▼────────────────────────────────────┐
+│                   BACKEND (Laravel 12)                       │
+│                                                              │
+│  ┌──────────┐  ┌──────────┐  ┌───────────┐  ┌───────────┐  │
+│  │ Sanctum  │  │   API    │  │   Form    │  │  Eloquent │  │
+│  │  (Auth)  │  │Resources │  │ Requests  │  │   (ORM)   │  │
+│  └──────────┘  └──────────┘  └───────────┘  └───────────┘  │
+│                                                              │
+│  ┌──────────┐  ┌──────────┐  ┌───────────┐                  │
+│  │  Queue   │  │Telescope │  │  Spatie   │                  │
+│  │ (Redis)  │  │  (Debug) │  │Permission │                  │
+│  └──────────┘  └──────────┘  └───────────┘                  │
+└────────────────────────┼────────────────────────────────────┘
+                         │
+          ┌──────────────┼──────────────┐
+          ▼              ▼              ▼
+    ┌──────────┐  ┌──────────┐  ┌───────────┐
+    │PostgreSQL│  │  Redis   │  │  S3 / R2  │
+    │(Database)│  │ (Cache/  │  │  (Files)  │
+    │          │  │  Queue)  │  │           │
+    └──────────┘  └──────────┘  └───────────┘
+```
+
+---
+
+## 📁 Project Structure
+
+### Backend (Laravel)
+
+```
+lunaris/backend/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── Auth/
+│   │   │   │   ├── LoginController.php
+│   │   │   │   ├── RegisterController.php
+│   │   │   │   └── ProfileController.php
+│   │   │   ├── QuoteController.php
+│   │   │   ├── CategoryController.php
+│   │   │   ├── CommentController.php
+│   │   │   ├── VoteController.php
+│   │   │   ├── BookmarkController.php
+│   │   │   ├── ReportController.php
+│   │   │   ├── SearchController.php
+│   │   │   ├── LeaderboardController.php
+│   │   │   └── Admin/
+│   │   │       ├── DashboardController.php
+│   │   │       ├── ReportManagementController.php
+│   │   │       └── UserManagementController.php
+│   │   ├── Requests/
+│   │   │   ├── StoreQuoteRequest.php
+│   │   │   ├── UpdateQuoteRequest.php
+│   │   │   ├── StoreCommentRequest.php
+│   │   │   └── StoreReportRequest.php
+│   │   ├── Resources/
+│   │   │   ├── QuoteResource.php
+│   │   │   ├── QuoteCollection.php
+│   │   │   ├── UserResource.php
+│   │   │   ├── CommentResource.php
+│   │   │   └── CategoryResource.php
+│   │   └── Middleware/
+│   │       └── AdminMiddleware.php
+│   ├── Models/
+│   │   ├── User.php
+│   │   ├── Quote.php
+│   │   ├── Category.php
+│   │   ├── Tag.php
+│   │   ├── Comment.php
+│   │   ├── Vote.php
+│   │   ├── Bookmark.php
+│   │   └── Report.php
+│   ├── Jobs/
+│   │   ├── CalculateTopQuotes.php
+│   │   └── ProcessReport.php
+│   └── Console/
+│       └── Commands/
+│           └── CalculateDailyTopQuotes.php
+├── database/
+│   ├── migrations/
+│   └── seeders/
+│       ├── CategorySeeder.php
+│       └── DemoQuoteSeeder.php
+├── routes/
+│   └── api.php
+└── config/
+    ├── cors.php
+    └── sanctum.php
+```
+
+### Frontend (React + Vite)
+
+```
+lunaris/frontend/
+├── public/
+├── src/
+│   ├── api/
+│   │   ├── axios.ts              # Axios instance + Sanctum interceptor
+│   │   ├── auth.ts               # Login, register, logout, me
+│   │   ├── quotes.ts             # CRUD quotes, vote, bookmark
+│   │   ├── comments.ts           # CRUD comments
+│   │   ├── categories.ts         # Get categories
+│   │   └── search.ts             # Search API
+│   ├── components/
+│   │   ├── ui/                   # shadcn/ui components
+│   │   ├── layout/
+│   │   │   ├── Navbar.tsx
+│   │   │   ├── Sidebar.tsx
+│   │   │   ├── Footer.tsx
+│   │   │   └── MobileNav.tsx
+│   │   ├── quote/
+│   │   │   ├── QuoteCard.tsx     # Main quote card component
+│   │   │   ├── QuoteForm.tsx     # Create/edit quote form
+│   │   │   ├── QuoteDetail.tsx
+│   │   │   ├── QuoteSkeleton.tsx
+│   │   │   ├── VoteButtons.tsx
+│   │   │   ├── ShareMenu.tsx
+│   │   │   └── ReportDialog.tsx
+│   │   ├── comment/
+│   │   │   ├── CommentList.tsx
+│   │   │   └── CommentForm.tsx
+│   │   ├── search/
+│   │   │   ├── SearchBar.tsx
+│   │   │   └── SearchResults.tsx
+│   │   └── common/
+│   │       ├── CategoryBadge.tsx
+│   │       ├── UserAvatar.tsx
+│   │       └── LoadingSpinner.tsx
+│   ├── pages/
+│   │   ├── HomePage.tsx
+│   │   ├── ExplorePage.tsx
+│   │   ├── QuoteDetailPage.tsx
+│   │   ├── CreateQuotePage.tsx
+│   │   ├── ProfilePage.tsx
+│   │   ├── BookmarksPage.tsx
+│   │   ├── LeaderboardPage.tsx
+│   │   ├── SearchPage.tsx
+│   │   ├── LoginPage.tsx
+│   │   ├── RegisterPage.tsx
+│   │   └── admin/
+│   │       ├── AdminDashboard.tsx
+│   │       └── AdminReports.tsx
+│   ├── hooks/
+│   │   ├── useAuth.ts
+│   │   ├── useQuotes.ts
+│   │   ├── useVote.ts
+│   │   └── useBookmark.ts
+│   ├── stores/
+│   │   ├── authStore.ts          # Zustand auth state
+│   │   ├── themeStore.ts         # Dark/light mode
+│   │   └── uiStore.ts           # UI state (sidebar, modals)
+│   ├── lib/
+│   │   └── utils.ts              # cn() helper, formatters
+│   ├── styles/
+│   │   └── globals.css           # Tailwind + custom styles
+│   ├── App.tsx
+│   ├── Router.tsx
+│   └── main.tsx
+├── components.json                # shadcn/ui config
+├── tailwind.config.ts
+├── tsconfig.json
+├── vite.config.ts
+└── package.json
+```
+
+---
+
+## 🗄️ Database Schema (PostgreSQL + Eloquent)
+
+### Migrations Overview
+
+```php
+// users - extend default Laravel users table
+Schema::table('users', function (Blueprint $table) {
+    $table->string('username')->unique();
+    $table->string('avatar_url')->nullable();
+    $table->text('bio')->nullable();
+    $table->integer('xp')->default(0);
+    $table->integer('level')->default(1);
+    $table->enum('role', ['user', 'admin'])->default('user');
+});
+
+// categories
+Schema::create('categories', function (Blueprint $table) {
+    $table->id();
+    $table->string('name');           // "Motivasi", "Cinta", etc.
+    $table->string('slug')->unique();
+    $table->string('icon');           // emoji or icon name
+    $table->string('color');          // hex color
+    $table->timestamps();
+});
+
+// quotes
+Schema::create('quotes', function (Blueprint $table) {
+    $table->id();
+    $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+    $table->foreignId('category_id')->constrained();
+    $table->text('content');
+    $table->string('song_title')->nullable();
+    $table->string('song_artist')->nullable();
+    $table->text('song_lyric_snippet')->nullable();
+    $table->string('spotify_url')->nullable();
+    $table->string('bg_color')->default('#1a1a2e');
+    $table->integer('likes_count')->default(0);
+    $table->integer('dislikes_count')->default(0);
+    $table->integer('comments_count')->default(0);
+    $table->boolean('is_quote_of_day')->default(false);
+    $table->tsvector('searchable');   // PostgreSQL full-text search
+    $table->timestamps();
+    
+    $table->index('searchable', 'quotes_search_idx')
+          ->algorithm('gin');
+});
+
+// tags
+Schema::create('tags', function (Blueprint $table) {
+    $table->id();
+    $table->string('name')->unique();
+    $table->string('slug')->unique();
+    $table->timestamps();
+});
+
+// quote_tag (pivot)
+Schema::create('quote_tag', function (Blueprint $table) {
+    $table->foreignId('quote_id')->constrained()->cascadeOnDelete();
+    $table->foreignId('tag_id')->constrained()->cascadeOnDelete();
+    $table->primary(['quote_id', 'tag_id']);
+});
+
+// votes
+Schema::create('votes', function (Blueprint $table) {
+    $table->id();
+    $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+    $table->foreignId('quote_id')->constrained()->cascadeOnDelete();
+    $table->enum('type', ['like', 'dislike']);
+    $table->timestamps();
+    
+    $table->unique(['user_id', 'quote_id']);
+});
+
+// comments
+Schema::create('comments', function (Blueprint $table) {
+    $table->id();
+    $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+    $table->foreignId('quote_id')->constrained()->cascadeOnDelete();
+    $table->text('content');
+    $table->timestamps();
+});
+
+// bookmarks
+Schema::create('bookmarks', function (Blueprint $table) {
+    $table->id();
+    $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+    $table->foreignId('quote_id')->constrained()->cascadeOnDelete();
+    $table->timestamps();
+    
+    $table->unique(['user_id', 'quote_id']);
+});
+
+// reports
+Schema::create('reports', function (Blueprint $table) {
+    $table->id();
+    $table->foreignId('reporter_id')->constrained('users')->cascadeOnDelete();
+    $table->foreignId('quote_id')->constrained()->cascadeOnDelete();
+    $table->enum('reason', ['spam', 'inappropriate', 'plagiarism', 'other']);
+    $table->text('description')->nullable();
+    $table->enum('status', ['pending', 'reviewed', 'resolved', 'dismissed'])->default('pending');
+    $table->timestamps();
+});
+
+// follows
+Schema::create('follows', function (Blueprint $table) {
+    $table->id();
+    $table->foreignId('follower_id')->constrained('users')->cascadeOnDelete();
+    $table->foreignId('following_id')->constrained('users')->cascadeOnDelete();
+    $table->timestamps();
+    
+    $table->unique(['follower_id', 'following_id']);
+});
+
+// notifications
+Schema::create('notifications', function (Blueprint $table) {
+    $table->uuid('id')->primary();
+    $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+    $table->string('type');           // 'like', 'comment', 'follow'
+    $table->morphs('notifiable');
+    $table->json('data');
+    $table->timestamp('read_at')->nullable();
+    $table->timestamps();
+});
+```
+
+---
+
+## 🔌 API Endpoints (routes/api.php)
+
+### Auth
+```
+POST   /api/register
+POST   /api/login
+POST   /api/logout
+GET    /api/me
+PUT    /api/profile
+POST   /api/profile/avatar
+```
+
+### Quotes
+```
+GET    /api/quotes                    ?sort=latest|top|trending&category=slug&tag=slug
+GET    /api/quotes/{id}
+POST   /api/quotes
+PUT    /api/quotes/{id}
+DELETE /api/quotes/{id}
+GET    /api/quotes/random
+GET    /api/quotes/top-today
+GET    /api/quotes/quote-of-day
+```
+
+### Interactions
+```
+POST   /api/quotes/{id}/vote          { type: 'like' | 'dislike' }
+DELETE /api/quotes/{id}/vote
+POST   /api/quotes/{id}/bookmark
+DELETE /api/quotes/{id}/bookmark
+POST   /api/quotes/{id}/report        { reason, description }
+```
+
+### Comments
+```
+GET    /api/quotes/{id}/comments
+POST   /api/quotes/{id}/comments
+DELETE /api/comments/{id}
+```
+
+### Social
+```
+POST   /api/users/{id}/follow
+DELETE /api/users/{id}/follow
+GET    /api/users/{id}/followers
+GET    /api/users/{id}/following
+```
+
+### Discovery
+```
+GET    /api/categories
+GET    /api/tags/trending
+GET    /api/search?q=keyword
+GET    /api/leaderboard               ?period=daily|weekly|monthly
+GET    /api/trending-songs
+```
+
+### Notifications
+```
+GET    /api/notifications
+PUT    /api/notifications/{id}/read
+PUT    /api/notifications/read-all
+```
+
+### Admin
+```
+GET    /api/admin/dashboard
+GET    /api/admin/reports              ?status=pending
+PUT    /api/admin/reports/{id}         { status, action }
+GET    /api/admin/users
+PUT    /api/admin/users/{id}           { role, banned }
+DELETE /api/admin/quotes/{id}
+```
+
+---
+
+## 🚀 Development Phases (Updated)
+
+### Fase 1 — Foundation & Core (Minggu 1-2)
+- [x] Setup Laravel 12 + PostgreSQL (Switched to MySQL)
+- [x] Setup React + Vite + shadcn/ui + Tailwind
+- [x] Auth system (Sanctum SPA)
+- [x] Database migrations & models
+- [x] CRUD Quotes + Song snippet
+- [x] Categories (seeder + API)
+- [x] Like/Dislike system
+- [x] Search (MySQL full-text)
+- [x] Top Quote Today
+- [x] Basic UI: Home, Create, Detail, Auth pages
+- [x] Dark/Light mode
+
+### Fase 2 — Social & Polish (Minggu 3-4)
+- [x] Comments system
+- [x] Bookmarks
+- [x] Share functionality
+- [x] Report system
+- [x] Tag system
+- [x] User profile page
+- [x] Quote of the Day (cron job api ready)
+- [x] Random quote
+- [x] Infinite scroll / pagination
+- [x] Framer Motion animations
+- [x] Responsive design polish
+
+### Fase 3 — Advanced Features (Minggu 5-6)
+- [x] Follow system + feed
+- [x] Follow system + feed
+- [x] Notifications (real-time via polling)
+- [x] Leaderboard
+- [x] Trending quotes & songs
+- [x] Mood filter
+- [x] Admin dashboard
+- [x] Report management
+- [x] Reactbits micro-interactions
+- [x] Magic UI landing page effects
+- [x] Badge & XP system
+- [x] Spotify embed
+
+---
+
+> [!IMPORTANT]
+> ### Sebelum Mulai Build
+> 1. **Apakah PHP 8.2+, Composer, dan PostgreSQL sudah terinstall?**
+> 2. **Node.js versi berapa yang terinstall?**
+> 3. **Mau pakai TypeScript di React?** (recommended: Ya)
+> 4. **Tailwind v3 atau v4?**
+> 5. **Nama project di folder:** `lunaris/backend` dan `lunaris/frontend` — OK?

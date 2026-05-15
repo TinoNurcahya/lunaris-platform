@@ -1,0 +1,69 @@
+# 🌙 LUNARIS — Tech Stack Implementation Review
+
+Berdasarkan pemeriksaan codebase saat ini dibandingkan dengan file `tech_stack_review.md.resolved`, berikut adalah daftar komponen, fitur, dan file yang **belum terimplementasi** atau memiliki perbedaan dengan rencana awal:
+
+## 1. ⚙️ Backend (Laravel 12)
+
+### Konfigurasi & Tools
+- ❌ **Laravel Telescope**: Belum terinstall (direkomendasikan untuk debugging).
+- ⚠️ **Redis**: Saat ini menggunakan `database` untuk queue dan cache (sesuai catatan untuk masa development, ini wajar).
+
+### File & Struktur yang Hilang
+- ❌ **Cron Jobs & Queue**: Folder `app/Jobs/` dan `app/Console/` belum ada. 
+  - *Missing*: `CalculateTopQuotes.php` (Job), `ProcessReport.php` (Job), `CalculateDailyTopQuotes.php` (Command).
+- ❌ **Controllers**: 
+  - `SearchController.php` (Logika pencarian saat ini ada di `QuoteController@index`).
+- ❌ **Resources**: 
+  - `QuoteCollection.php` (Saat ini menggunakan `AnonymousResourceCollection`).
+
+## 2. 🎨 Frontend (React + Vite)
+
+### Dependensi & Libraries
+- ❌ **React Hook Form**: Sudah terinstall di `package.json`, tetapi **tidak digunakan** di satupun komponen. Saat ini aplikasi masih menggunakan state management manual untuk form.
+- ❌ **shadcn/ui**: 
+  - File konfigurasi `components.json` tidak ada.
+  - Folder `components/ui/` kosong (hanya berisi `SkeletonQuoteCard.tsx`). Komponen UI tampaknya dibangun secara kustom menggunakan Tailwind alih-alih menggunakan shadcn CLI secara utuh.
+
+### File & Struktur yang Hilang
+
+**Hooks (`src/hooks/`)** — Folder ini belum ada sama sekali:
+- ❌ `useAuth.ts` (Saat ini auth logic langsung memakai store)
+- ❌ `useQuotes.ts`
+- ❌ `useVote.ts`
+- ❌ `useBookmark.ts`
+
+**API Services (`src/api/`)**:
+- ❌ `categories.ts` (Mungkin inline di halaman)
+- ❌ `search.ts` (Mungkin digabung di quotes.ts)
+
+**Stores (`src/stores/`)**:
+- ❌ `uiStore.ts`
+
+**Pages (`src/pages/`)**:
+- ❌ `ExplorePage.tsx`
+- ❌ `admin/AdminReports.tsx` (Diganti menggunakan komponen `ReportsList.tsx` di dalam Dashboard)
+
+**Components (`src/components/`)**:
+Aplikasi saat ini menaruh banyak logika UI di dalam file Page (seperti `App.tsx` dan Page lainnya) alih-alih memecahnya menjadi komponen kecil sesuai desain arsitektur:
+- ❌ **Layout**: `Sidebar.tsx` (untuk publik), `Footer.tsx` (saat ini hardcoded di `App.tsx`), `MobileNav.tsx`.
+- ❌ **Quote**: `QuoteForm.tsx`, `QuoteDetail.tsx`, `VoteButtons.tsx`, `ShareMenu.tsx`, `ReportDialog.tsx`.
+- ❌ **Comment**: `CommentList.tsx`, `CommentForm.tsx` (Sudah dibuat `CommentSection.tsx`).
+- ❌ **Search**: - [x] `SearchBar.tsx`, `SearchResults.tsx` (Sudah mengekstrak `SearchBar.tsx`).
+- ❌ **Common**: `CategoryBadge.tsx`, `UserAvatar.tsx`, `LoadingSpinner.tsx`.
+
+## 3. 🚀 Fitur & Development Phases
+
+Beberapa hal dari Checklist **Fase 3 (Advanced Features)** mungkin perlu dikonfirmasi ulang:
+- ⚠️ **Quote of the Day (Cron Job API)**: Fitur API sudah ada, tapi cron job aktualnya belum jalan karena Command/Jobs belum dibuat.
+- ⚠️ **Reactbits micro-interactions & Magic UI**: Belum terlihat penggunaannya di sisi frontend.
+- ⚠️ **Badge & XP System**: Skema database ada (`xp`, `level`), tapi UI & sistem logikanya sepertinya belum lengkap.
+
+---
+
+### Kesimpulan & Rekomendasi
+Arsitektur inti (Auth, CRUD, Database MySQL) sudah berjalan dengan baik. Namun, ada banyak **technical debt** di sisi frontend di mana banyak komponen yang seharusnya dipecah (modular) saat ini menumpuk di file-file besar (seperti `App.tsx` dan file Pages). Selain itu, penggunaan `react-hook-form` yang direncanakan tidak diterapkan.
+
+**Langkah selanjutnya yang disarankan:**
+1. Buat folder `src/hooks` dan pisahkan data-fetching logic ke custom hooks.
+2. Pecah UI besar di pages menjadi komponen-komponen kecil di folder `src/components`.
+3. Buat implementasi backend Jobs & Console Commands untuk top quotes/quote of the day.
