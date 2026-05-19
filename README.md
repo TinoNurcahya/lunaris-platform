@@ -32,6 +32,31 @@
 
 <hr>
 
+## ✍️ Pesan Pribadi Penulis
+
+Lunaris lahir bukan dari barisan kode, bukan dari desain antarmuka yang dirancang dengan teliti.
+
+Ia lahir dari malam-malam yang sunyi.
+
+Sejak kelas 7 SMP, aku jarang bisa tidur dengan tenang. Ada sesuatu yang selalu bergolak di dalam kepala — perasaan yang tidak tahu harus pergi ke mana, pikiran yang tidak tahu bagaimana cara keluar. Dan yang paling menyulitkan bukan rasa gelisahnya itu sendiri, melainkan kenyataan bahwa aku tidak pandai mengungkapkannya.
+
+Pikiranku terlalu ramai. Mulutku terlalu diam.
+
+Lalu, suatu hari, seseorang yang sangat istimewa untukku berkata dengan sangat sederhana: *"aku cuma ingin punya tempat untuk berbagi perasaan."*
+
+Kalimat itu tidak panjang. Tidak dramatis. Tapi ia menetap — berminggu-minggu, berbulan-bulan — seperti sesuatu yang sudah lama ingin aku dengar tapi tidak pernah tahu bahwa aku membutuhkannya.
+
+Karena mungkin, aku juga hanya butuh itu. Sebuah tempat. Tempat di mana kata-kata bisa mewakili hal-hal yang terlalu berat untuk diucapkan. Tempat di mana musik bisa berbicara ketika manusia sudah kehabisan suara. Tempat kecil untuk menaruh perasaan yang selama ini tidak menemukan rumahnya.
+
+Aku tidak membuat Lunaris karena aku sudah memahami perasaan manusia.
+Aku membuatnya justru karena aku ingin belajar memahami — diri sendiri, dan orang-orang di sekitarku.
+
+Bagi sebagian orang, mungkin ini hanyalah platform media sosial. Tapi bagiku, Lunaris adalah semua malam yang tidak bisa aku ceritakan, semua kata yang tidak berhasil aku ucapkan, dan satu-satunya cara yang aku temukan untuk akhirnya — *berbicara*.
+
+Dan jika suatu hari ada seseorang yang membuka Lunaris di malam yang sunyi, lalu merasa sedikit lebih dimengerti — maka Lunaris sudah berhasil melakukan apa yang selama ini tidak bisa aku lakukan dengan kata-kataku sendiri.
+
+<hr>
+
 ## 📖 Tentang Proyek
 
 **Lunaris** adalah platform media sosial modern yang mendefinisikan ulang cara kita berbagi inspirasi. Dengan menggabungkan kutipan tekstual dan nuansa emosional dari musik (via Spotify API), Lunaris menciptakan ruang ekspresi yang lebih mendalam. 
@@ -42,6 +67,7 @@ Aplikasi ini tidak hanya sekadar tempat berbagi teks; Lunaris adalah sebuah ekos
 
 ## 📑 Daftar Isi
 
+- [Pesan Pribadi Penulis](#-pesan-pribadi-penulis)
 - [Tentang Proyek](#-tentang-proyek)
 - [Status Proyek](#-status-proyek)
 - [Fitur Utama](#-fitur-utama)
